@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Kolory — paleta editorial polish modernism */
+  --color-ink: #0a0a0b;          /* tło — prawie czarny */
+  --color-ink-soft: #14141a;     /* sekcje */
+  --color-ink-line: #2a2a30;     /* linie, separatory */
+  --color-paper: #f5f3ee;        /* główny tekst — kremowy */
+  --color-paper-soft: #c9c5b9;   /* tekst secondary */
+  --color-paper-muted: #6b6760;  /* tekst muted */
+  --color-amber: #d4a373;        /* akcent — papier, faktury */
+  --color-amber-bright: #e8c39e;
+  --color-signal-good: #84a07c;  /* OK / pozytywny sygnał */
+  --color-signal-warn: #c97f5a;  /* uwaga */
+  --color-signal-bad: #b85450;   /* błąd */
+
+  /* Fonty — przekazywane przez next/font */
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "ss02";
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Subtelny grain overlay dla atmosfery */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Wybór tekstu */
+::selection {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+/* Subtelna animacja przy załadowaniu */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Linia działowa w stylu gazety */
+.rule {
+  border-top: 1px solid var(--color-ink-line);
+}
+
+/* Stylizacja focus dla a11y */
+*:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Smooth scroll dla nawigacji wewnętrznej */
+html {
+  scroll-behavior: smooth;
 }
