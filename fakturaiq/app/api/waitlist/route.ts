@@ -11,8 +11,8 @@ const WaitlistSchema = z.object({
     .regex(/^\d{10}$/, "NIP musi mieć 10 cyfr.")
     .nullable()
     .optional(),
-  invoices_per_month: z.enum(["1–10", "11–50", "51–200", "200+"], {
-    errorMap: () => ({ message: "Wybierz przedział faktur." }),
+  invoices_per_month: z.enum(["1–10", "11–50", "51–200", "200+"] as const, {
+    error: "Wybierz przedział faktur.",
   }),
   source: z.string().optional(),
 });
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.errors[0]?.message || "Nieprawidłowe dane." },
+        { error: parsed.error.issues[0]?.message || "Nieprawidłowe dane." },
         { status: 400 }
       );
     }
@@ -63,13 +63,12 @@ export async function POST(req: NextRequest) {
       try {
         const resend = new Resend(resendKey);
         await resend.emails.send({
-          from: "Filar <noreply@filar.app>", // Wymaga zweryfikowanej domeny w Resend
+          from: "Filar <onboarding@resend.dev>",
           to: email,
           subject: "Jesteś na liście oczekujących Filar.",
           html: confirmationEmailHtml(),
         });
       } catch (emailErr) {
-        // Email failed, ale zapis się udał — logujemy i kontynuujemy
         console.error("Resend email error:", emailErr);
       }
     }
@@ -95,19 +94,15 @@ function confirmationEmailHtml() {
     <div style="font-size:32px; letter-spacing:-0.02em; color:#d4a373; margin-bottom:32px; font-weight:400;">
       Filar
     </div>
-
     <h1 style="font-size:28px; line-height:1.2; margin:0 0 24px 0; font-weight:400;">
       Jesteś na liście. Dziękujemy.
     </h1>
-
     <p style="font-size:16px; line-height:1.6; color:#c9c5b9; margin:0 0 16px 0;">
       Cieszymy się, że jesteś z nami od początku. Damy Ci znać, gdy beta będzie gotowa do testów &mdash; przed innymi.
     </p>
-
     <p style="font-size:16px; line-height:1.6; color:#c9c5b9; margin:0 0 32px 0;">
       Pierwsze 100 osób z listy dostaje <strong style="color:#d4a373;">30% zniżki na pierwsze 6 miesięcy</strong> dowolnego płatnego planu. Twoja zniżka jest zarezerwowana.
     </p>
-
     <div style="border-top:1px solid #2a2a30; padding-top:24px; margin-top:32px;">
       <p style="font-size:13px; color:#6b6760; margin:0; line-height:1.6;">
         Jeśli nie zapisywałeś/aś się &mdash; zignoruj tę wiadomość, nie zrobimy z nią nic więcej.
